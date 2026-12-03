@@ -1,0 +1,10 @@
+{
+  "id": "__MODULE_ID__",
+  "title": "__TITLE__",
+  "section": "업무",
+  "icon": "📄",
+  "order": 100,
+  "description": "이 페이지가 무엇을 하는지 한 줄로 적습니다. 랜딩 화면의 업무 바로가기 카드에 보입니다.",
+  "version": "1.0.0",
+  "owner": ""
+}

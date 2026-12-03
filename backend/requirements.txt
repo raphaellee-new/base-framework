@@ -1,0 +1,5 @@
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.6
+# 업무 페이지(modules/<id>/backend)가 추가 패키지가 필요하면 여기에 한 줄씩 추가한다.
+# 예) 엑셀 입출력: openpyxl>=3.1

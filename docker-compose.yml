@@ -1,0 +1,51 @@
+# Base Framework · 실행 스택
+#   front  http://localhost:12171   화면(Vite 개발 서버, 저장하면 즉시 반영)
+#   back   http://localhost:12181   서버(FastAPI, 코드를 고치면 자동 재시작) — API 문서: /docs
+#
+# 실행: 이 폴더에서  docker compose up -d --build
+# 첫 로그인: admin / ChangeMe!2026 (.env 의 BASE_ADMIN_PASSWORD 로 바꿀 수 있고, 로그인하면 비밀번호를 바꾸게 된다)
+#
+# 소스는 host 폴더를 그대로 마운트한다. 새 업무 페이지(./modules/<id>)를 추가해도 이미지를 다시 만들 필요가 없다.
+# 단, backend/requirements.txt 나 frontend/package.json 을 바꿨을 때만 --build 로 다시 만든다.
+name: base-framework
+
+services:
+  backend:
+    build:
+      context: ./backend
+    image: base-framework-backend:local
+    container_name: base-framework-backend
+    ports:
+      - "${BASE_BACK_PORT:-12181}:12181"
+    volumes:
+      - ./backend:/app          # 서버 소스 + 데이터(backend/data: SQLite DB, 업로드 파일)
+      - ./modules:/modules      # 업무 페이지
+      - ./scripts:/scripts:ro   # new-page(페이지 생성 도우미)가 컨테이너 안에서 실행된다
+    environment:
+      - BASE_ADMIN_PASSWORD=${BASE_ADMIN_PASSWORD:-ChangeMe!2026}
+      - BASE_JWT_SECRET=${BASE_JWT_SECRET:-}
+      - BASE_TOKEN_MINUTES=${BASE_TOKEN_MINUTES:-480}
+      - BASE_CORS_ORIGINS=${BASE_CORS_ORIGINS:-*}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    image: base-framework-frontend:local
+    container_name: base-framework-frontend
+    depends_on:
+      - backend
+    ports:
+      - "${BASE_FRONT_PORT:-12171}:12171"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - ./modules:/modules
+    environment:
+      - BASE_API_PROXY=http://backend:12181
+      - BASE_POLLING=1          # Docker 볼륨에서 파일 변경을 확실히 감지
+    restart: unless-stopped
+
+networks:
+  default:
+    name: base-framework-net
